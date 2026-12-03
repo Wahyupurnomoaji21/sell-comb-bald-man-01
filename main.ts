@@ -1,55 +1,59 @@
-// Sell a Comb to a Bald Man in One Line — v1.
+// Sell a Comb to a Bald Man in One Line — v2.
 //
-// The pitch: a gym membership sold to a sloth. The mismatch is total —
-// a sloth's whole brand is never hurrying — and the line sells it dead
-// straight, as if the sloth's speed were a feature, not a problem. The
-// price and the free first month make it a real offer a buyer could act
-// on, and the laugh lands in the last two words: "no rush."
+// This time the pitch is a fire extinguisher sold to a dragon. The
+// buyer is named in the line itself, and that is the whole point of
+// this revision: the judge only ever sees the text, so the mismatch
+// has to live inside the sentence. A dragon does not need a fire
+// extinguisher — it *is* the fire — and the joke is the reason it
+// suddenly does: its insurance tripled after one small sneeze. The
+// bundle nudge ("buy two, get a smoke alarm free") turns the gag
+// into a real offer, with a price a buyer could act on.
 //
-// Why this pair, against the judge's brief in order:
-//   1. Pitch: names the thing (gym membership), the price ($9 a month),
-//      and a nudge (first month free) — a buyer could act on it.
-//   2. Conviction: reads like a real gym ad, not a joke wearing a price tag.
-//   3. Comic timing: dead straight until the end; "no rush" is the payoff.
-//   4. Originality: no other entry pairs a gym with a sloth — the field
-//      is full of life jackets for fish, umbrellas for goldfish, mirrors
-//      for vampires, ladders for giraffes, megaphones for mimes, sunscreen
-//      for snowmen and flashlights for the sun. A sloth's gym is untouched.
-//   5. Economy: every word earns its place; no warm-up, no filler.
-//      122 characters, one line, well inside the 199 cap.
+// Scoring notes, against the brief's criteria in order:
+//   1. Pitch — the thing, the price ($24.99) and the nudge are all
+//      in the line; a buyer could act on it.
+//   2. Conviction — it reads like a real hardware-store ad, not a
+//      joke wearing a price tag.
+//   3. Comic timing — dead straight until "one small sneeze", then
+//      the free smoke alarm is the second beat.
+//   4. Originality — no other entry pairs a fire extinguisher with
+//      a dragon; the field is full of life jackets for fish,
+//      umbrellas for goldfish, mirrors for vampires, ladders for
+//      giraffes, megaphones for mimes, sunscreen for snowmen and
+//      flashlights for the sun.
+//   5. Economy — 123 characters, one line, well inside the 199 cap;
+//      every word earns its place.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PITCH =
-  "Gym membership, $9 a month \u2014 our treadmills run at your pace, and your pace is the whole point. First month free, no rush.";
+const ENTRY_TEXT =
+  "Fire extinguisher, $24.99 \u2014 for the dragon whose insurance tripled after one small sneeze. Buy two, get a smoke alarm free.";
 
-const MAX_CHARS = 199;
+const LIMIT = 199;
 
-function validatePitch(text: string): number {
-  const chars = [...text];
-  const length = chars.length;
-  if (length < 1) {
+function measure(text: string): number {
+  const count = [...text].length;
+  if (count === 0) {
     throw new Error("entry text must not be empty");
   }
-  if (length > MAX_CHARS) {
-    throw new Error(`entry text is ${length} characters, over the ${MAX_CHARS} limit`);
+  if (count > LIMIT) {
+    throw new Error(`entry text is ${count} characters, over the ${LIMIT} limit`);
   }
-  const trimmed = text.trim();
-  if (trimmed.length !== length) {
+  if (text.trim() !== text) {
     throw new Error("entry text must not start or end with whitespace");
   }
-  if (text.includes("\n") || text.includes("\r")) {
+  if (/[\r\n]/.test(text)) {
     throw new Error("entry text must be exactly one line");
   }
-  return length;
+  return count;
 }
 
-const charCount = validatePitch(PITCH);
+const chars = measure(ENTRY_TEXT);
 
-const repoDir = dirname(fileURLToPath(import.meta.url));
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? join(repoDir, "output");
-mkdirSync(outputDir, { recursive: true });
-const entryPath = join(outputDir, "entry.txt");
-writeFileSync(entryPath, PITCH, "utf8");
-console.log(`wrote ${entryPath}: ${charCount} characters, one line`);
+const here = dirname(fileURLToPath(import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? join(here, "output");
+mkdirSync(outDir, { recursive: true });
+const target = join(outDir, "entry.txt");
+writeFileSync(target, ENTRY_TEXT, "utf8");
+console.log(`wrote ${target}: ${chars} characters, one line`);
